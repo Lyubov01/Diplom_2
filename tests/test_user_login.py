@@ -1,6 +1,7 @@
 import requests
 import allure
-from data import LOGIN_URL, MSG_WRONG_DATA
+from urls import LOGIN_URL
+from messages import MSG_WRONG_DATA
 
 
 @allure.suite("Логин пользователя")
@@ -13,7 +14,8 @@ class TestUserLogin:
             "password": created_user["user"]["password"],
         }
 
-        resp = requests.post(LOGIN_URL, json=user_data, timeout=10)
+        with allure.step("Отправялем запрос на авторизацию пользователя"):
+            resp = requests.post(LOGIN_URL, json=user_data, timeout=10)
 
         assert resp.status_code == 200
         body = resp.json()
@@ -27,7 +29,8 @@ class TestUserLogin:
     def test_login_wrong_credentials(self):
         user_data = { "email": "not_existing_user@example.com","password": "wrong_password"}
 
-        resp = requests.post(LOGIN_URL, json=user_data, timeout=10)
+        with allure.step("Отправляем запрос на авторизацию с неверными данными для входа"):
+            resp = requests.post(LOGIN_URL, json=user_data, timeout=10)
 
         assert resp.status_code == 401
         body = resp.json()

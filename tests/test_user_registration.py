@@ -2,7 +2,8 @@ import pytest
 import requests
 import allure
 
-from data import (REGISTER_URL, MSG_USER_ALREADY_EXISTS, MSG_REQUIRED_FIELDS)
+from urls import REGISTER_URL
+from messages import MSG_USER_ALREADY_EXISTS, MSG_REQUIRED_FIELDS
 
 
 @allure.suite("Создание пользователя")
@@ -10,7 +11,9 @@ class TestUserRegistration:
 
     @allure.title("Создание уникального пользователя")
     def test_create_unique_user(self, unique_user_data):
-        resp = requests.post(REGISTER_URL, json=unique_user_data, timeout=10)
+        
+        with allure.step("Отправляем запрос на создание пользователя"):
+            resp = requests.post(REGISTER_URL, json=unique_user_data, timeout=10)
 
         assert resp.status_code == 200
         body = resp.json()
@@ -24,7 +27,8 @@ class TestUserRegistration:
     def test_create_existing_user(self, created_user):
         user_data = created_user["user"]
 
-        resp = requests.post(REGISTER_URL, json=user_data, timeout=10)
+        with allure.step("Отправляем запрос на повторную регистрацию существующего пользователя"):
+            resp = requests.post(REGISTER_URL, json=user_data, timeout=10)
 
         assert resp.status_code == 403
         body = resp.json()
@@ -38,7 +42,8 @@ class TestUserRegistration:
         payload = unique_user_data.copy()
         payload.pop(missing_field)
 
-        resp = requests.post(REGISTER_URL, json=payload, timeout=10)
+        with allure.step("Отправляем запрос на создание пользователя без обязательного поля"):
+            resp = requests.post(REGISTER_URL, json=payload, timeout=10)
 
         assert resp.status_code == 403
         body = resp.json()

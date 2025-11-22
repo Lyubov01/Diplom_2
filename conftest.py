@@ -1,7 +1,7 @@
-import random
 import pytest
 import requests
-from data import REGISTER_URL, INGREDIENTS_URL, USER_URL
+from helpers import generate_unique_user_data
+from urls import REGISTER_URL, INGREDIENTS_URL, USER_URL
 
 
 def delete_user(access_token: str) -> None:
@@ -14,6 +14,11 @@ def delete_user(access_token: str) -> None:
         pass
 
 
+@pytest.fixture
+def unique_user_data():
+    """Уникальные данные пользователя"""
+    return generate_unique_user_data()
+
 @pytest.fixture(scope="session")
 def ingredients_ids():
     """Список id ингредиентов, которые есть в системе"""
@@ -23,18 +28,6 @@ def ingredients_ids():
     ids = [item["_id"] for item in data["data"]]
     assert ids, "Список ингредиентов пуст"
     return ids
-
-
-@pytest.fixture
-def unique_user_data():
-    """Уникальные данные пользователя"""
-    number = random.randint(1_000_000, 9_999_999)
-    email = f"test_{number}@example.com"
-    return {
-        "email": email,
-        "password": "password123",
-        "name": "TestUser",
-    }
 
 
 @pytest.fixture
